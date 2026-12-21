@@ -18,6 +18,7 @@
     <!-- Hooking em C# puro (sem shim nativo). Se o restore reclamar da versao,
          troque por uma 4.x disponivel: dotnet add package Reloaded.Hooks -->
     <PackageReference Include="Reloaded.Hooks" Version="4.3.1" />
+    <PackageReference Include="System.Management" Version="8.0.0" />
   </ItemGroup>
 
 </Project>

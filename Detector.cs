@@ -19,7 +19,34 @@ public static class Detector
         suspeito |= CheckDiskSerial(reads);
         Console.WriteLine();
         suspeito |= CheckMac(reads);
+        Console.WriteLine();
+        suspeito |= CheckCrossSource();
         return suspeito;
+    }
+
+    // Correlacao entre fontes: o MESMO serial, lido por dois caminhos
+    // (IOCTL e WMI), tem de bater. Um spoofer de modo usuario que cobriu
+    // apenas o IOCTL deixa o WMI real -> divergencia -> suspeito.
+    private static bool CheckCrossSource()
+    {
+        Console.WriteLine("[detector] correlacao de fontes: serial do disco IOCTL x WMI...");
+        string? ioctl = Disk.ReadSerial(0);
+        string? wmi = WmiDisk.ReadSerialOfDrive(0);
+        Console.WriteLine($"  IOCTL: {ioctl ?? "(indisponivel)"}");
+        Console.WriteLine($"  WMI  : {wmi ?? "(indisponivel)"}");
+
+        if (string.IsNullOrEmpty(ioctl) || string.IsNullOrEmpty(wmi))
+        {
+            Console.WriteLine("  (uma das fontes indisponivel; regra inconclusiva)");
+            return false;
+        }
+        if (!string.Equals(ioctl, wmi, StringComparison.OrdinalIgnoreCase))
+        {
+            Console.WriteLine(">> DIVERGENCIA ENTRE FONTES: IOCTL != WMI -> spoof que cobriu so um caminho.");
+            return true;
+        }
+        Console.WriteLine("  fontes concordam.");
+        return false;
     }
 
     private static bool CheckMac(int reads)
