@@ -6,21 +6,22 @@
 targets=MeuApp.exe
 
 # Comportamento do valor falso:
-#   Fixed         - sempre o mesmo valor (use fixed.* para uma maquina especifica)
-#   PerProcess    - sorteia uma vez por processo, estavel durante a execucao
+#   PerProcess    - id DIFERENTE por processo, estavel durante a execucao (recomendado)
+#   Fixed         - mesma id em todos (use fixed.* p/ simular UMA maquina especifica)
 #   PerCall       - sorteia a cada leitura (muda entre consultas)
 #   Divergent     - valor estavel porem diferente por fonte
 #   InvalidFormat - valor degenerado (UUID zerado, serial/MAC repetido)
-mode=Fixed
+mode=PerProcess
 
 # Quais fontes hookar (smbios,disk,mac,wmi) ou 'all'.
 sources=smbios,disk,mac,wmi
 
-# Identidade fixa opcional (modos Fixed/PerProcess). Vazio => gerado.
+# Identidade fixa opcional: SO tem efeito com mode=Fixed (ou PerProcess).
+# No PerProcess, deixe comentado para sortear uma id por processo.
 # O serial deve ter o mesmo tamanho do serial real (reescrito no lugar).
-fixed.uuid=DEADBEEF-1234-5678-9ABC-DEF012345678
-fixed.diskserial=SPOOFEDDISK12345
-fixed.mac=02-AA-BB-CC-DD-EE
+#fixed.uuid=DEADBEEF-1234-5678-9ABC-DEF012345678
+#fixed.diskserial=SPOOFEDDISK12345
+#fixed.mac=02-AA-BB-CC-DD-EE
 
 # Log opcional do que a DLL falsificou (para conferencia nos testes).
 logpath=C:\temp\hwidspoof.log
