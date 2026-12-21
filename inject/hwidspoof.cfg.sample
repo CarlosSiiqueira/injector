@@ -1,0 +1,26 @@
+# Config do injetor nativo (Opcao B). Copie para o lado da HwidSpoofNative.dll
+# com o nome hwidspoof.cfg. A DLL le mode/sources/fixed.*/logpath; o injetor
+# le 'targets'.
+
+# Nomes dos processos-alvo (varios, separados por virgula). Casa com e sem .exe.
+targets=MeuApp.exe
+
+# Comportamento do valor falso:
+#   Fixed         - sempre o mesmo valor (use fixed.* para uma maquina especifica)
+#   PerProcess    - sorteia uma vez por processo, estavel durante a execucao
+#   PerCall       - sorteia a cada leitura (muda entre consultas)
+#   Divergent     - valor estavel porem diferente por fonte
+#   InvalidFormat - valor degenerado (UUID zerado, serial/MAC repetido)
+mode=Fixed
+
+# Quais fontes hookar (smbios,disk,mac,wmi) ou 'all'.
+sources=smbios,disk,mac,wmi
+
+# Identidade fixa opcional (modos Fixed/PerProcess). Vazio => gerado.
+# O serial deve ter o mesmo tamanho do serial real (reescrito no lugar).
+fixed.uuid=DEADBEEF-1234-5678-9ABC-DEF012345678
+fixed.diskserial=SPOOFEDDISK12345
+fixed.mac=02-AA-BB-CC-DD-EE
+
+# Log opcional do que a DLL falsificou (para conferencia nos testes).
+logpath=C:\temp\hwidspoof.log

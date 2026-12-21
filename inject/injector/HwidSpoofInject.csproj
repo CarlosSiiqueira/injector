@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <!-- Injetor x86 para casar o bitness do alvo (LoadLibraryW no mesmo
+         endereco do kernel32 de 32 bits via WOW64). -->
+    <Platforms>x86</Platforms>
+    <PlatformTarget>x86</PlatformTarget>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <AssemblyName>hwidspoof-inject</AssemblyName>
+    <RootNamespace>HwidSpoofInject</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Eventos de criacao de processo (watcher) via WMI. -->
+    <PackageReference Include="System.Management" Version="8.0.0" />
+  </ItemGroup>
+
+</Project>

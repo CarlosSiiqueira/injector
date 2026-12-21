@@ -3,3 +3,14 @@ obj/
 *.user
 .vs/
 publish/
+
+# saidas de build/teste do injetor nativo (Opcao B)
+inject/native/run/
+inject/native/run2/
+inject/injector/pub/
+*.log
+*.obj
+*.exp
+*.lib
+*.ilk
+*.pdb

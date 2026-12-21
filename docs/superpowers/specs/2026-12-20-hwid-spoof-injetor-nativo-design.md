@@ -1,7 +1,20 @@
 # Design: injetor de HWID spoof para processos nativos (Opção B)
 
-> Status: **aguardando aprovação**. Nada é construído até o Carlos aprovar.
+> Status: **implementado e verificado** (aprovado em 2026-12-20: "pode construir,
+> dps ajustamos se necessario"). Código em [`../../../inject/`](../../../inject/).
 > Data: 2026-12-20.
+>
+> **Desvios/decisões na implementação** (ajustáveis):
+> - Config em `key=value` (`hwidspoof.cfg`), não JSON — evita dependência de JSON no C++.
+> - Modo `Divergent` usa hash FNV-1a (não MD5) — sem dependência de crypto.
+> - Injetor lê o RVA de `InstallNow` da tabela de exports do PE em disco (não via
+>   `LoadLibrary`), para nunca mapear/travar a DLL de hook.
+> - Instalação **síncrona**: o injetor chama `InstallNow` e espera, garantindo
+>   hooks ativos antes de liberar (sem corrida no `launch`).
+> - DLL **não** desinstala no término do processo (evita deadlock de loader-lock).
+> - Hook de WMI **fixa (PIN)** o módulo de proxy para o endereço de `Get` seguir
+>   válido no `launch` precoce.
+> - `watch`: eventos WMI exigem admin; sem admin, cai para **polling** (sem admin).
 
 ## Intenção e porquê
 
