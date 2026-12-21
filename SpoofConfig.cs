@@ -105,4 +105,35 @@ public static class SpoofConfig
         for (int i = 0; i < length; i++) c[i] = seed[i % seed.Length];
         return new string(c);
     }
+
+    // ---- MAC (6 bytes) ---------------------------------------------------
+
+    private static byte[]? _perProcessMac;
+
+    public static byte[] NextMac(string source) => Mode switch
+    {
+        SpoofMode.Fixed => new byte[] { 0x02, 0x11, 0x11, 0x11, 0x11, 0x11 },
+        SpoofMode.PerProcess => _perProcessMac ??= RandomMac(),
+        SpoofMode.PerCall => RandomMac(),
+        SpoofMode.Divergent => DeterministicMac(source),
+        SpoofMode.InvalidFormat => new byte[6], // 00:00:00:00:00:00 = degenerado
+        _ => new byte[] { 0x02, 0x11, 0x11, 0x11, 0x11, 0x11 },
+    };
+
+    private static byte[] RandomMac()
+    {
+        var m = new byte[6];
+        Random.Shared.NextBytes(m);
+        m[0] = (byte)((m[0] & 0xFC) | 0x02); // unicast + localmente administrado
+        return m;
+    }
+
+    private static byte[] DeterministicMac(string source)
+    {
+        byte[] hash = MD5.HashData(Encoding.UTF8.GetBytes("divergent-mac:" + source));
+        var m = new byte[6];
+        Array.Copy(hash, m, 6);
+        m[0] = (byte)((m[0] & 0xFC) | 0x02);
+        return m;
+    }
 }

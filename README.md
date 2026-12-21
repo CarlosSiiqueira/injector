@@ -49,6 +49,8 @@ Codigo de saida: `2` = sinalizado, `0` = limpo (util para regressao em CI).
 - `Smbios.cs`       - leitura/parsing da tabela SMBIOS (caminho enganado).
 - `DiskHook.cs`     - hook de `DeviceIoControl` (reescreve o serial do disco).
 - `Disk.cs`         - leitura do serial via IOCTL (caminho enganado).
+- `NicHook.cs`      - hook de `GetAdaptersAddresses` (reescreve os MACs).
+- `Nic.cs`          - leitura dos MACs (caminho enganado).
 - `Detector.cs`     - regras de deteccao (leitura repetida, formato).
 - `Program.cs`      - instala os hooks e roda o detector.
 
@@ -56,11 +58,11 @@ Codigo de saida: `2` = sinalizado, `0` = limpo (util para regressao em CI).
 
 - [x] SMBIOS: UUID do sistema (`GetSystemFirmwareTable`).
 - [x] Disco: serial (`DeviceIoControl` / `IOCTL_STORAGE_QUERY_PROPERTY`).
-- [ ] MAC: `GetAdaptersAddresses`.
+- [x] MAC: `GetAdaptersAddresses` (iphlpapi).
 
 ## Proximos passos
 
-1. MAC: hook de `GetAdaptersAddresses`.
-2. Regra de correlacao entre fontes: ler o MESMO serial por 2 caminhos
+1. Regra de correlacao entre fontes: ler o MESMO serial por 2 caminhos
    (IOCTL + SMART/WMI) e comparar -> pega o modo `Divergent`.
-3. Leitor em processo separado -> pega o modo `PerProcess`.
+2. Leitor em processo separado -> pega o modo `PerProcess`.
+3. Regra de MAC duplicado entre adaptadores (anomalia do modo `Fixed`).

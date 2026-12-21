@@ -17,6 +17,45 @@ public static class Detector
         suspeito |= CheckSystemUuid(reads);
         Console.WriteLine();
         suspeito |= CheckDiskSerial(reads);
+        Console.WriteLine();
+        suspeito |= CheckMac(reads);
+        return suspeito;
+    }
+
+    private static bool CheckMac(int reads)
+    {
+        Console.WriteLine($"[detector] MACs (GetAdaptersAddresses), {reads} leituras...");
+
+        var assinaturas = new List<string>();
+        var degenerados = new List<string>();
+        for (int i = 0; i < reads; i++)
+        {
+            var macs = Nic.ReadMacs();
+            macs.Sort(StringComparer.Ordinal);
+            string assinatura = string.Join(",", macs);
+            Console.WriteLine($"  leitura {i + 1}: {(macs.Count == 0 ? "(nenhum)" : assinatura)}");
+            if (macs.Count == 0) continue;
+            assinaturas.Add(assinatura);
+            foreach (var m in macs)
+            {
+                var octetos = m.Split(':');
+                if (octetos.Length > 0 && octetos.All(o => o == octetos[0])) degenerados.Add(m);
+            }
+        }
+        if (assinaturas.Count == 0) { Console.WriteLine("  (nenhuma leitura valida)"); return false; }
+
+        bool suspeito = false;
+        if (!assinaturas.TrueForAll(a => a == assinaturas[0]))
+        {
+            Console.WriteLine(">> INCONSISTENCIA: MACs mudaram entre leituras -> spoof por consulta (PerCall).");
+            suspeito = true;
+        }
+        if (degenerados.Count > 0)
+        {
+            Console.WriteLine($">> FORMATO INVALIDO: MAC degenerado ({degenerados[0]}) -> suspeito (InvalidFormat).");
+            suspeito = true;
+        }
+        if (!suspeito) Console.WriteLine("  estavel e bem formado nesta sessao.");
         return suspeito;
     }
 
