@@ -3,7 +3,7 @@ using Reloaded.Hooks;
 using Reloaded.Hooks.Definitions;
 using Reloaded.Hooks.Definitions.X64;
 
-namespace HwidSpoofHarness;
+namespace HwidSpoof;
 
 /// <summary>
 /// Hook em modo usuario de DeviceIoControl (kernel32). Para as consultas
@@ -45,7 +45,7 @@ public static unsafe class DiskHook
         int ok = _hook!.OriginalFunction(hDevice, ioctl, inBuf, inSize,
                                          outBuf, outSize, bytesReturned, overlapped);
 
-        if (ok != 0 && ioctl == Disk.IOCTL_STORAGE_QUERY_PROPERTY && outBuf != IntPtr.Zero && outSize >= 36)
+        if (ok != 0 && ioctl == Native.IOCTL_STORAGE_QUERY_PROPERTY && outBuf != IntPtr.Zero && outSize >= 36)
         {
             try
             {

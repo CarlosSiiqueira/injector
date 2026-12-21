@@ -3,7 +3,7 @@ using Reloaded.Hooks;
 using Reloaded.Hooks.Definitions;
 using Reloaded.Hooks.Definitions.X64;
 
-namespace HwidSpoofHarness;
+namespace HwidSpoof;
 
 /// <summary>
 /// Hook em modo usuario de GetSystemFirmwareTable (kernel32).
@@ -46,7 +46,7 @@ public static unsafe class SmbiosHook
         uint written = _hook!.OriginalFunction(provider, id, buffer, size);
 
         // 2) so mexemos na tabela SMBIOS crua, e nunca derrubamos o processo alvo.
-        if (provider == Smbios.ProviderRsmb && buffer != IntPtr.Zero && written >= 8)
+        if (provider == Native.ProviderRsmb && buffer != IntPtr.Zero && written >= 8)
         {
             try { RewriteSystemUuid((byte*)buffer, written); }
             catch { /* em teste, falha de parsing nao pode quebrar o alvo */ }

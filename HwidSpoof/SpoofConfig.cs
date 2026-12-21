@@ -1,7 +1,7 @@
 using System.Security.Cryptography;
 using System.Text;
 
-namespace HwidSpoofHarness;
+namespace HwidSpoof;
 
 /// <summary>
 /// Modos de falsificacao. O alvo principal do estudo e o PerCall:

@@ -15,9 +15,19 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <!-- Hooking em C# puro (sem shim nativo). Se o restore reclamar da versao,
-         troque por uma 4.x disponivel: dotnet add package Reloaded.Hooks -->
-    <PackageReference Include="Reloaded.Hooks" Version="4.3.1" />
+    <!-- A lib HwidSpoof e um projeto proprio numa subpasta; o glob padrao do SDK
+         varreria os .cs dela (e o obj gerado) aqui dentro. Excluir — ela entra
+         exclusivamente via ProjectReference. -->
+    <Compile Remove="HwidSpoof\**" />
+    <EmbeddedResource Remove="HwidSpoof\**" />
+    <None Remove="HwidSpoof\**" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- O hooking (e o Reloaded.Hooks) agora vive na lib HwidSpoof; o harness e
+         apenas um CONSUMIDOR dela, igual ao que o seu app fara. -->
+    <ProjectReference Include="HwidSpoof\HwidSpoof.csproj" />
+    <!-- Leitura do 2o caminho de serial (WmiDisk.cs, lado detector). -->
     <PackageReference Include="System.Management" Version="8.0.0" />
   </ItemGroup>
 

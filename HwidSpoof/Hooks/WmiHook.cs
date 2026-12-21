@@ -3,7 +3,7 @@ using Reloaded.Hooks;
 using Reloaded.Hooks.Definitions;
 using Reloaded.Hooks.Definitions.X64;
 
-namespace HwidSpoofHarness;
+namespace HwidSpoof;
 
 /// <summary>
 /// Hook em modo usuario do WMI, do lado do CLIENTE (este processo).

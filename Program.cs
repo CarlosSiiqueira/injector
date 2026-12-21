@@ -1,6 +1,8 @@
+using HwidSpoof;
 using HwidSpoofHarness;
 
-// Harness de TESTE contido: instala o hook NESTE processo e roda o detector.
+// Harness de TESTE contido: instala os hooks NESTE processo (via a lib
+// HwidSpoof, exatamente como o seu app faria) e roda o detector.
 // O modo vem do 1o argumento (ou da env HWID_SPOOF_MODE); default = PerCall.
 //   dotnet run -- percall
 //   dotnet run -- fixed
@@ -21,17 +23,12 @@ if (hookOff)
 }
 else
 {
-    SpoofConfig.Mode = SpoofConfig.ParseMode(arg);
-    Console.WriteLine($"[modo] {SpoofConfig.Mode}\n");
-    SmbiosHook.Install();
-    DiskHook.Install();
-    NicHook.Install();
+    SpoofMode mode = SpoofConfig.ParseMode(arg);
+    Console.WriteLine($"[modo] {mode}\n");
+    bool wmiOk = Spoofer.Install(mode, includeWmi: wmiHook);
     Console.WriteLine("[hook] GetSystemFirmwareTable + DeviceIoControl + GetAdaptersAddresses interceptados.");
     if (wmiHook)
-    {
-        bool ok = WmiHook.Install();
-        Console.WriteLine(ok ? "[hook] IWbemClassObject::Get (WMI) interceptado." : "");
-    }
+        Console.WriteLine(wmiOk ? "[hook] IWbemClassObject::Get (WMI) interceptado." : "[hook] WMI nao hookado.");
     Console.WriteLine();
 }
 
@@ -42,7 +39,7 @@ Console.WriteLine(suspeito
     ? "RESULTADO: deteccao SINALIZOU a maquina."
     : "RESULTADO: deteccao NAO sinalizou.");
 
-if (!hookOff) { if (wmiHook) WmiHook.Uninstall(); NicHook.Uninstall(); DiskHook.Uninstall(); SmbiosHook.Uninstall(); }
+if (!hookOff) Spoofer.Uninstall();
 
 // Convencao: 2 = sinalizado, 0 = limpo. Util para CI/regressao.
 return suspeito ? 2 : 0;

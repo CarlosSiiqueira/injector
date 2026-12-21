@@ -3,7 +3,7 @@ using Reloaded.Hooks;
 using Reloaded.Hooks.Definitions;
 using Reloaded.Hooks.Definitions.X64;
 
-namespace HwidSpoofHarness;
+namespace HwidSpoof;
 
 /// <summary>
 /// Hook em modo usuario de GetAdaptersAddresses (iphlpapi). Depois que a
@@ -54,13 +54,13 @@ public static unsafe class NicHook
         int guard = 0;
         while (p != null && guard++ < 1024)
         {
-            uint physLen = *(uint*)(p + Nic.OffsetPhysLen);
+            uint physLen = *(uint*)(p + Native.NicOffsetPhysLen);
             if (physLen == 6)
             {
                 byte[] mac = SpoofConfig.NextMac("nic");
-                for (int i = 0; i < 6; i++) p[Nic.OffsetPhysAddr + i] = mac[i];
+                for (int i = 0; i < 6; i++) p[Native.NicOffsetPhysAddr + i] = mac[i];
             }
-            p = *(byte**)(p + Nic.OffsetNext);
+            p = *(byte**)(p + Native.NicOffsetNext);
         }
     }
 
