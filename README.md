@@ -51,7 +51,9 @@ Codigo de saida: `2` = sinalizado, `0` = limpo (util para regressao em CI).
 - `Disk.cs`         - leitura do serial via IOCTL (caminho enganado).
 - `NicHook.cs`      - hook de `GetAdaptersAddresses` (reescreve os MACs).
 - `Nic.cs`          - leitura dos MACs (caminho enganado).
-- `Detector.cs`     - regras de deteccao (leitura repetida, formato).
+- `WmiHook.cs`      - hook de `IWbemClassObject::Get` (reescreve o serial via WMI).
+- `WmiDisk.cs`      - leitura do serial por WMI (2o caminho).
+- `Detector.cs`     - regras: leitura repetida, formato, correlacao de fontes.
 - `Program.cs`      - instala os hooks e roda o detector.
 
 ## Fontes interceptadas
@@ -59,10 +61,27 @@ Codigo de saida: `2` = sinalizado, `0` = limpo (util para regressao em CI).
 - [x] SMBIOS: UUID do sistema (`GetSystemFirmwareTable`).
 - [x] Disco: serial (`DeviceIoControl` / `IOCTL_STORAGE_QUERY_PROPERTY`).
 - [x] MAC: `GetAdaptersAddresses` (iphlpapi).
+- [x] WMI: serial (`IWbemClassObject::Get`, lado cliente) -- gatilho `wmi`.
+
+## Correlacao de fontes e o ponto cego
+
+A regra de correlacao le o MESMO serial por dois caminhos (IOCTL e WMI) e
+exige que concordem:
+
+```sh
+dotnet run -- perprocess        # IOCTL falso, WMI real  -> DIVERGEM -> sinaliza
+dotnet run -- perprocess wmi    # IOCTL e WMI falsos iguais -> concordam -> NAO sinaliza
+dotnet run -- percall wmi       # mudam entre leituras -> ainda sinaliza
+```
+
+Licao: um spoofer de modo usuario que cobre TODOS os caminhos consumidos
+no processo, com valor consistente, derrota a correlacao feita dentro do
+processo. A verificacao robusta precisa de uma fonte que o spoofer de modo
+usuario nao alcanca de dentro de um processo so:
 
 ## Proximos passos
 
-1. Regra de correlacao entre fontes: ler o MESMO serial por 2 caminhos
-   (IOCTL + SMART/WMI) e comparar -> pega o modo `Divergent`.
-2. Leitor em processo separado -> pega o modo `PerProcess`.
-3. Regra de MAC duplicado entre adaptadores (anomalia do modo `Fixed`).
+1. Leitor em PROCESSO SEPARADO (ou correlacao no servidor): compara o HWID
+   entre processos/sessoes -> pega o spoofer que cobre tudo no processo alvo.
+2. Regra de MAC duplicado entre adaptadores (anomalia do modo `Fixed`).
+3. Segundo caminho tambem para SMBIOS e MAC (hoje a correlacao so cobre disco).
