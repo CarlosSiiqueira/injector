@@ -22,7 +22,8 @@ else
     SpoofConfig.Mode = SpoofConfig.ParseMode(arg);
     Console.WriteLine($"[modo] {SpoofConfig.Mode}\n");
     SmbiosHook.Install();
-    Console.WriteLine("[hook] GetSystemFirmwareTable interceptado.\n");
+    DiskHook.Install();
+    Console.WriteLine("[hook] GetSystemFirmwareTable + DeviceIoControl interceptados.\n");
 }
 
 bool suspeito = Detector.Run();
@@ -32,7 +33,7 @@ Console.WriteLine(suspeito
     ? "RESULTADO: deteccao SINALIZOU a maquina."
     : "RESULTADO: deteccao NAO sinalizou.");
 
-if (!hookOff) SmbiosHook.Uninstall();
+if (!hookOff) { DiskHook.Uninstall(); SmbiosHook.Uninstall(); }
 
 // Convencao: 2 = sinalizado, 0 = limpo. Util para CI/regressao.
 return suspeito ? 2 : 0;

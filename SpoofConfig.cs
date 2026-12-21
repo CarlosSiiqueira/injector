@@ -62,4 +62,47 @@ public static class SpoofConfig
 
     public static SpoofMode ParseMode(string? value) =>
         Enum.TryParse<SpoofMode>(value, ignoreCase: true, out var m) ? m : SpoofMode.PerCall;
+
+    // ---- Serial de disco -------------------------------------------------
+    // Gerado com o MESMO tamanho do serial original, para reescrever no lugar
+    // sem deslocar o buffer do descritor.
+
+    private static readonly char[] HexChars = "0123456789ABCDEF".ToCharArray();
+    private static string? _perProcessDisk; // estavel no processo (modo PerProcess)
+
+    public static string NextDiskSerial(string source, int length)
+    {
+        if (length <= 0) length = 1;
+        return Mode switch
+        {
+            SpoofMode.Fixed => Repeat("FIXEDDISK0", length),
+            SpoofMode.PerProcess => _perProcessDisk ??= RandomHex(length),
+            SpoofMode.PerCall => RandomHex(length),
+            SpoofMode.Divergent => DeterministicSerial(source, length),
+            SpoofMode.InvalidFormat => new string('0', length), // serial todo-zero = invalido
+            _ => Repeat("FIXEDDISK0", length),
+        };
+    }
+
+    private static string RandomHex(int length)
+    {
+        var c = new char[length];
+        for (int i = 0; i < length; i++) c[i] = HexChars[Random.Shared.Next(16)];
+        return new string(c);
+    }
+
+    private static string DeterministicSerial(string source, int length)
+    {
+        byte[] hash = MD5.HashData(Encoding.UTF8.GetBytes("divergent-disk:" + source));
+        var c = new char[length];
+        for (int i = 0; i < length; i++) c[i] = HexChars[hash[i % hash.Length] & 0x0F];
+        return new string(c);
+    }
+
+    private static string Repeat(string seed, int length)
+    {
+        var c = new char[length];
+        for (int i = 0; i < length; i++) c[i] = seed[i % seed.Length];
+        return new string(c);
+    }
 }

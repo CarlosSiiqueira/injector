@@ -44,15 +44,23 @@ Codigo de saida: `2` = sinalizado, `0` = limpo (util para regressao em CI).
 
 ## Arquivos
 
-- `SpoofConfig.cs`  - modos e geracao dos valores falsos.
-- `SmbiosHook.cs`   - o hook de `GetSystemFirmwareTable` (reescreve o UUID).
+- `SpoofConfig.cs`  - modos e geracao dos valores falsos (UUID e serial).
+- `SmbiosHook.cs`   - hook de `GetSystemFirmwareTable` (reescreve o UUID).
 - `Smbios.cs`       - leitura/parsing da tabela SMBIOS (caminho enganado).
+- `DiskHook.cs`     - hook de `DeviceIoControl` (reescreve o serial do disco).
+- `Disk.cs`         - leitura do serial via IOCTL (caminho enganado).
 - `Detector.cs`     - regras de deteccao (leitura repetida, formato).
-- `Program.cs`      - instala o hook e roda o detector.
+- `Program.cs`      - instala os hooks e roda o detector.
+
+## Fontes interceptadas
+
+- [x] SMBIOS: UUID do sistema (`GetSystemFirmwareTable`).
+- [x] Disco: serial (`DeviceIoControl` / `IOCTL_STORAGE_QUERY_PROPERTY`).
+- [ ] MAC: `GetAdaptersAddresses`.
 
 ## Proximos passos
 
-1. Disco: hook de `DeviceIoControl` (`IOCTL_STORAGE_QUERY_PROPERTY`).
-2. MAC: hook de `GetAdaptersAddresses`.
-3. Regra de correlacao entre fontes (pega `Divergent`).
-4. Leitor em processo separado (pega `PerProcess`).
+1. MAC: hook de `GetAdaptersAddresses`.
+2. Regra de correlacao entre fontes: ler o MESMO serial por 2 caminhos
+   (IOCTL + SMART/WMI) e comparar -> pega o modo `Divergent`.
+3. Leitor em processo separado -> pega o modo `PerProcess`.
